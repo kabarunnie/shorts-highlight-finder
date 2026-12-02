@@ -1,10 +1,10 @@
 # 쇼츠 하이라이트 찾기
 
-AI머니(@aisuwang) · 깃허브 트렌딩 체험 도구 · MIT
+AI머니(@aisuwang) · 깃허브 체험 도구 · MIT
 
 **바로 열기:** https://kabarunnie.github.io/shorts-highlight-finder/ (설치·가입·결제 없음)
 
-긴 영상 하나를 넣으면 **쇼츠로 자를 만한 구간**을 골라 주는 정적 페이지입니다. 이번 주 깃허브 트렌딩에 오른 **[AutoClip](https://github.com/zhouxiaoka/autoclip)**(zhouxiaoka/autoclip, MIT License, 오픈소스 OpusClip 대안)이 하는 일을 설치 없이 원리만 체험해 보도록 만들었습니다. AutoClip 코드를 가져오지 않은 별도 구현이며, AutoClip 팀과 관계없는 개인 제작물입니다.
+긴 영상 하나를 넣으면 **쇼츠로 자를 만한 구간**을 골라 주는 정적 페이지입니다. 이번 주 깃허브 트렌딩(파이썬 부문)에 오른 **[AutoClip](https://github.com/zhouxiaoka/autoclip)**(zhouxiaoka/autoclip, MIT License, 오픈소스 OpusClip 대안)이 하는 일을 설치 없이 원리만 체험해 보도록 만들었습니다. AutoClip 코드를 가져오지 않은 별도 구현이며, AutoClip 팀과 관계없는 개인 제작물입니다.
 
 ## 쓰는 법
 

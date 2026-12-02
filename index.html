@@ -45,6 +45,7 @@
   .links a { display:inline-block; margin: 6px 10px 0 0; color: var(--coral); font-weight:700; }
   .notice { background:#FBEAE2; border:1.5px solid var(--coral2); border-radius:12px; padding: 12px 16px; margin: 18px 0; font-size: 14px; }
   table { border-collapse: collapse; width:100%; font-size:14px; } td, th { border-bottom:1px solid var(--rule); padding:8px 6px; text-align:left; vertical-align:top; }
+  a { color: var(--coral); }
   footer { margin-top: 28px; color: var(--muted); font-size: 13px; }
 </style>
 </head>
@@ -62,7 +63,7 @@
   <div class="bar"><span class="no">1</span><b>영상 넣기</b><span>— 파일은 업로드되지 않아요</span></div>
   <div class="body">
     <label class="drop" id="drop"><input type="file" id="file" accept="video/*,audio/*"><b>영상 파일 고르기</b> (또는 여기로 끌어다 놓기)<br><span class="small">mp4·mov·webm·m4a · 폰에서는 30분 이하 영상이 편해요</span></label>
-    <button class="act ghost" id="sampleBtn">샘플 영상으로 해 보기 (60초 테스트 화면)</button>
+    <button class="act ghost" id="sampleBtn">샘플 영상으로 해 보기 (60초, 큰 소리 2번)</button>
     <div class="grid" style="margin-top:14px">
       <div><label for="clipSec">클립 길이</label><select id="clipSec"><option value="15">15초</option><option value="30" selected>30초</option><option value="45">45초</option><option value="60">60초</option></select></div>
       <div><label for="count">몇 개 고를까요</label><select id="count"><option>3</option><option>5</option><option>1</option></select></div>
@@ -82,7 +83,7 @@
     <canvas id="wave" width="940" height="110" aria-label="소리 크기 그래프"></canvas>
     <div class="clips" id="clips"><p class="small">영상을 넣고 「하이라이트 찾기」를 누르면 여기에 나와요.</p></div>
     <video id="vid" playsinline controls></video>
-    <div class="vert" id="vert"><span class="lab">세로 9:16 미리보기 (가운데 자르기)</span><canvas id="vc" width="540" height="960"></canvas><span class="small" id="recmsg" role="status"></span></div>
+    <div class="vert" id="vert"><span class="lab">세로 9:16 미리보기 (가운데 자르기)</span><canvas id="vc" width="720" height="1280"></canvas><span class="small" id="recmsg" role="status"></span></div>
   </div>
 </section>
 
@@ -96,13 +97,13 @@
       <tr><td>③ 세로로 바꾸기</td><td>얼굴·화면을 따라가며 9:16으로 맞춰요</td><td>가운데를 9:16으로 잘라요</td></tr>
       <tr><td>④ 포장</td><td>자막·제목·표지까지 만들어요</td><td>구간 시간과 ffmpeg 명령을 줘요</td></tr>
     </table>
-    <p class="small">그래서 이 체험판이 고른 구간은 「소리가 큰 곳」일 뿐, 내용이 재밌는지는 몰라요. 내용까지 보려면 아래처럼 AutoClip을 내 컴퓨터에 설치해 보세요.</p>
+    <p class="small">그래서 이 체험판이 고른 구간은 「소리가 큰 곳」일 뿐, 내용이 재밌는지는 몰라요. 내용까지 보려면 아래 링크에서 AutoClip을 받아 내 컴퓨터에 설치해 보세요.</p>
     <div class="links"><a href="https://github.com/zhouxiaoka/autoclip">AutoClip 깃허브 바로가기</a><a href="https://github.com/zhouxiaoka/autoclip/releases/latest">AutoClip 설치 파일 바로가기</a><a href="https://github.com/zhouxiaoka/autoclip/blob/main/docs/i18n/README-KO.md">AutoClip 한국어 설명 바로가기</a></div>
   </div>
 </section>
 
 <footer>
-  <p>원작: <a href="https://github.com/zhouxiaoka/autoclip">zhouxiaoka/autoclip</a> (MIT License). 이 페이지는 원작 코드를 쓰지 않고 원리만 따라 만든 별도 구현이에요(MIT). 샘플 영상은 ffmpeg 테스트 화면으로 만든 합성 영상이에요.</p>
+  <p>원작: <a href="https://github.com/zhouxiaoka/autoclip">zhouxiaoka/autoclip</a> (MIT License). 이 페이지는 원작 코드를 쓰지 않고 원리만 따라 만든 별도 구현이에요(MIT). 샘플 영상은 ffmpeg로 만든 60초 합성 영상이에요(18~24초·41~45초에 큰 소리).</p>
   <p>개인정보: 고른 파일은 이 브라우저 메모리에서만 읽어요. 업로드·저장·쿠키 없음. 만든 사람: AI머니(@aisuwang) · <a href="https://github.com/kabarunnie/shorts-highlight-finder">소스 보기</a></p>
 </footer>
 </div>
@@ -232,7 +233,7 @@
       audioRoute.ac.resume && audioRoute.ac.resume();
       audioRoute.dest.stream.getAudioTracks().forEach(function (t) { stream.addTrack(t); });
     } catch (e) { /* 소리 없이 저장 */ }
-    var types = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
+    var types = ['video/mp4;codecs=avc1.42E01F,mp4a.40.2', 'video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4;codecs=avc1', 'video/webm;codecs=vp9,opus', 'video/webm', 'video/mp4'];
     var type = types.filter(function (t) { return MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t); })[0] || '';
     var rec = new MediaRecorder(stream, type ? { mimeType: type, videoBitsPerSecond: 4e6 } : undefined), parts = [];
     rec.ondataavailable = function (e) { if (e.data.size) parts.push(e.data); };

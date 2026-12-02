@@ -35,7 +35,7 @@ AI머니(@aisuwang) · 깃허브 트렌딩 체험 도구 · MIT
 npm test   # Node 18+ 내장 테스트, 의존성 없음 (ffmpeg가 있으면 샘플 영상 실제 디코드 테스트도 실행)
 ```
 
-`kit.js` 순수 로직 · `index.html` 화면 · `test/kit.test.js` · `sample.mp4` ffmpeg 테스트 화면으로 만든 60초 합성 영상(18~24초·41~45초에 큰 소리)
+`kit.js` 순수 로직 · `index.html` 화면 · `test/kit.test.js` · `sample.mp4` ffmpeg로 만든 60초 합성 영상(크림·코랄 화면·18~24초·41~45초에 큰 소리)
 
 ## 원작·라이선스
 

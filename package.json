@@ -1,0 +1,8 @@
+{
+  "name": "shorts-highlight-finder",
+  "version": "1.0.0",
+  "description": "쇼츠 하이라이트 찾기. 내 영상의 소리 크기와 자막 단어로 쇼츠로 자를 구간을 브라우저 안에서 고르는 정적 페이지. AutoClip(zhouxiaoka/autoclip, MIT)의 원리 체험판.",
+  "license": "MIT",
+  "private": true,
+  "scripts": { "test": "node --test test/kit.test.js" }
+}

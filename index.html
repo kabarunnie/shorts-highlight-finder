@@ -1,0 +1,259 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>쇼츠 하이라이트 찾기 — AI머니</title>
+<meta name="description" content="내 영상을 올리면 브라우저 안에서 소리 크기와 자막을 분석해 쇼츠로 자를 만한 구간을 찾아 줘요. 설치·가입·결제 없음, 영상은 서버로 보내지 않아요. 깃허브 트렌딩 AutoClip의 원리를 체험하는 미니 도구.">
+<link rel="icon" href="data:,">
+<style>
+  :root { --bg:#F6ECE1; --paper:#FFFBF6; --ink:#1A1917; --muted:#6A6158; --line:#D6C4B0; --rule:#E8DACB; --coral:#A94832; --coral2:#C9644C; --soft:#FCF6EE; --bad:#9A3B33; --ok:#3F5443; }
+  * { box-sizing: border-box; }
+  body { margin:0; background:var(--bg); color:var(--ink); font:16px/1.6 "Pretendard","Apple SD Gothic Neo","Noto Sans KR",sans-serif; }
+  .wrap { max-width: 980px; margin: 0 auto; padding: 32px 22px 64px; }
+  .kicker { display:inline-block; background:var(--coral); color:#FFFBF6; font-weight:700; font-size:13px; padding:3px 10px; border-radius:6px; margin:0 0 10px; }
+  h1 { font-size: 34px; margin: 0 0 6px; letter-spacing:-0.6px; line-height:1.25; }
+  .lead { margin: 0; color: var(--muted); max-width: 720px; }
+  .card { background: var(--paper); border: 1.5px solid var(--line); border-radius: 16px; margin: 22px 0; overflow: hidden; }
+  .card .bar { display:flex; gap:8px; align-items:center; padding: 12px 18px; border-bottom: 1px solid var(--rule); background: var(--soft); color: var(--muted); font-size: 13px; }
+  .card .bar b { color: var(--ink); font-size: 15px; }
+  .card .bar .no { background: var(--coral); color:#FFFBF6; border-radius: 50%; width: 24px; height: 24px; display:inline-flex; align-items:center; justify-content:center; font-weight:800; font-size:13px; }
+  .body { padding: 18px 20px 20px; }
+  .grid { display:grid; grid-template-columns: repeat(auto-fit, minmax(210px,1fr)); gap: 14px 16px; }
+  label, .lab { font-weight: 700; display:block; margin: 0 0 4px; font-size: 14px; }
+  select, textarea { width:100%; padding:10px 12px; border:1.5px solid var(--line); border-radius:10px; background:#fff; color:var(--ink); font: inherit; }
+  textarea { min-height: 96px; font: 13px/1.5 "D2Coding",ui-monospace,Menlo,monospace; }
+  .drop { display:block; border:2px dashed var(--coral2); border-radius:14px; background:#fff; padding:22px; text-align:center; cursor:pointer; }
+  .drop b { color: var(--coral); }
+  .drop input { display:none; }
+  button.act { font: inherit; font-weight: 800; background: var(--coral); color: #FFFBF6; border: 0; border-radius: 10px; padding: 11px 20px; cursor: pointer; margin: 8px 8px 0 0; }
+  button.ghost { background: transparent; color: var(--coral); border: 1.5px solid var(--coral); }
+  button:disabled { opacity: .45; cursor: default; }
+  .small { font-size: 13px; color: var(--muted); }
+  .fail { color: var(--bad); font-weight:700; }
+  canvas#wave { width:100%; height:110px; display:block; background:#fff; border:1.5px solid var(--line); border-radius:12px; }
+  .clips { display:grid; grid-template-columns: repeat(auto-fit, minmax(260px,1fr)); gap: 14px; margin-top: 14px; }
+  .clip { border:1.5px solid var(--line); border-radius:14px; background:#fff; padding:14px 16px; }
+  .clip h3 { margin:0 0 4px; font-size:18px; }
+  .clip .t { font-weight:800; color: var(--coral); font-size: 20px; letter-spacing:-0.3px; }
+  .clip ul { margin:6px 0 6px 18px; padding:0; font-size:14px; }
+  .clip pre { background: var(--soft); border:1px dashed var(--line); border-radius:8px; padding:8px 10px; font: 12px/1.5 "D2Coding",ui-monospace,Menlo,monospace; white-space:pre-wrap; word-break:break-all; margin:8px 0 0; }
+  video { width:100%; max-height: 420px; background:#1A1917; border-radius:12px; display:none; }
+  .vert { display:none; margin-top:12px; }
+  .vert canvas { height: 360px; aspect-ratio: 9/16; background:#1A1917; border-radius:12px; display:block; }
+  .steps { margin: 0; padding-left: 20px; } .steps li { margin: 4px 0; }
+  .links a { display:inline-block; margin: 6px 10px 0 0; color: var(--coral); font-weight:700; }
+  .notice { background:#FBEAE2; border:1.5px solid var(--coral2); border-radius:12px; padding: 12px 16px; margin: 18px 0; font-size: 14px; }
+  table { border-collapse: collapse; width:100%; font-size:14px; } td, th { border-bottom:1px solid var(--rule); padding:8px 6px; text-align:left; vertical-align:top; }
+  footer { margin-top: 28px; color: var(--muted); font-size: 13px; }
+</style>
+</head>
+<body>
+<div class="wrap">
+<header>
+  <span class="kicker">AI머니 · 깃허브 트렌딩 체험</span>
+  <h1>쇼츠 하이라이트 찾기</h1>
+  <p class="lead">긴 영상 하나를 넣으면 <b>쇼츠로 자를 만한 구간</b>을 골라 줘요. 이번 주 깃허브 트렌딩에 오른 <a href="https://github.com/zhouxiaoka/autoclip">AutoClip</a>이 하는 일을 설치 없이 원리만 체험해 보는 미니 도구예요. <b>영상은 내 브라우저 안에서만 분석하고, 어디로도 보내지 않아요.</b></p>
+</header>
+
+<div class="notice"><b>내가 찍었거나 쓸 권리가 있는 영상으로만 해 주세요.</b> 남의 영상을 잘라 올리면 저작권 문제가 생겨요. 이 페이지는 AutoClip 팀과 관계없는 개인 제작물이고, AI 모델 없이 <b>소리 크기와 자막 단어</b>만으로 고르는 단순한 버전이에요.</div>
+
+<section class="card" id="c1">
+  <div class="bar"><span class="no">1</span><b>영상 넣기</b><span>— 파일은 업로드되지 않아요</span></div>
+  <div class="body">
+    <label class="drop" id="drop"><input type="file" id="file" accept="video/*,audio/*"><b>영상 파일 고르기</b> (또는 여기로 끌어다 놓기)<br><span class="small">mp4·mov·webm·m4a · 폰에서는 30분 이하 영상이 편해요</span></label>
+    <button class="act ghost" id="sampleBtn">샘플 영상으로 해 보기 (60초 테스트 화면)</button>
+    <div class="grid" style="margin-top:14px">
+      <div><label for="clipSec">클립 길이</label><select id="clipSec"><option value="15">15초</option><option value="30" selected>30초</option><option value="45">45초</option><option value="60">60초</option></select></div>
+      <div><label for="count">몇 개 고를까요</label><select id="count"><option>3</option><option>5</option><option>1</option></select></div>
+    </div>
+    <details style="margin-top:12px"><summary class="small"><b>자막(SRT·VTT)이 있으면 붙여 넣기 — 선택</b></summary>
+      <textarea id="subs" placeholder="1&#10;00:00:12,000 --> 00:00:15,500&#10;이거 모르면 진짜 손해예요"></textarea>
+      <span class="small">질문·감탄·숫자, 「꿀팁·핵심·무료·실수」 같은 단어가 나오는 구간에 점수를 더 줘요.</span>
+    </details>
+    <button class="act" id="go" disabled>하이라이트 찾기</button>
+    <span class="small" id="msg" role="status"></span>
+  </div>
+</section>
+
+<section class="card" id="c2">
+  <div class="bar"><span class="no">2</span><b>결과 — 코랄색 구간이 추천 클립</b></div>
+  <div class="body">
+    <canvas id="wave" width="940" height="110" aria-label="소리 크기 그래프"></canvas>
+    <div class="clips" id="clips"><p class="small">영상을 넣고 「하이라이트 찾기」를 누르면 여기에 나와요.</p></div>
+    <video id="vid" playsinline controls></video>
+    <div class="vert" id="vert"><span class="lab">세로 9:16 미리보기 (가운데 자르기)</span><canvas id="vc" width="540" height="960"></canvas><span class="small" id="recmsg" role="status"></span></div>
+  </div>
+</section>
+
+<section class="card" id="c3">
+  <div class="bar"><span class="no">3</span><b>원리 — 진짜 AutoClip은 이렇게 해요</b></div>
+  <div class="body">
+    <table>
+      <tr><th>단계</th><th>AutoClip(설치형)</th><th>이 페이지(체험판)</th></tr>
+      <tr><td>① 말 알아듣기</td><td>Whisper·SenseVoice로 자막을 만들어요</td><td>내가 가진 자막을 붙여 넣으면 써요</td></tr>
+      <tr><td>② 재밌는 곳 고르기</td><td>AI 모델(로컬 Ollama 또는 API)이 내용을 읽고 골라요</td><td>소리가 커지는 곳 + 자막 단어 점수</td></tr>
+      <tr><td>③ 세로로 바꾸기</td><td>얼굴·화면을 따라가며 9:16으로 맞춰요</td><td>가운데를 9:16으로 잘라요</td></tr>
+      <tr><td>④ 포장</td><td>자막·제목·표지까지 만들어요</td><td>구간 시간과 ffmpeg 명령을 줘요</td></tr>
+    </table>
+    <p class="small">그래서 이 체험판이 고른 구간은 「소리가 큰 곳」일 뿐, 내용이 재밌는지는 몰라요. 내용까지 보려면 아래처럼 AutoClip을 내 컴퓨터에 설치해 보세요.</p>
+    <div class="links"><a href="https://github.com/zhouxiaoka/autoclip">AutoClip 깃허브 바로가기</a><a href="https://github.com/zhouxiaoka/autoclip/releases/latest">AutoClip 설치 파일 바로가기</a><a href="https://github.com/zhouxiaoka/autoclip/blob/main/docs/i18n/README-KO.md">AutoClip 한국어 설명 바로가기</a></div>
+  </div>
+</section>
+
+<footer>
+  <p>원작: <a href="https://github.com/zhouxiaoka/autoclip">zhouxiaoka/autoclip</a> (MIT License). 이 페이지는 원작 코드를 쓰지 않고 원리만 따라 만든 별도 구현이에요(MIT). 샘플 영상은 ffmpeg 테스트 화면으로 만든 합성 영상이에요.</p>
+  <p>개인정보: 고른 파일은 이 브라우저 메모리에서만 읽어요. 업로드·저장·쿠키 없음. 만든 사람: AI머니(@aisuwang) · <a href="https://github.com/kabarunnie/shorts-highlight-finder">소스 보기</a></p>
+</footer>
+</div>
+
+<script src="kit.js"></script>
+<script>
+(function () {
+  'use strict';
+  var $ = function (id) { return document.getElementById(id); };
+  var vid = $('vid'), msg = $('msg'), go = $('go');
+  var state = { url: null, name: 'input.mp4', buf: null, isVideo: true, clips: [], db: null, dur: 0 };
+  var BIN = 0.5;
+
+  function setSource(blob, name) {
+    if (state.url) URL.revokeObjectURL(state.url);
+    state.url = URL.createObjectURL(blob);
+    state.name = name; state.blob = blob; state.isVideo = !/^audio\//.test(blob.type || '');
+    vid.src = state.url; vid.style.display = 'block';
+    go.disabled = false; msg.textContent = name + ' 준비됐어요 (' + (blob.size / 1048576).toFixed(1) + 'MB)';
+    if (blob.size > 1024 * 1048576) msg.textContent += ' · 1GB가 넘으면 폰에서는 멈출 수 있어요';
+  }
+
+  $('file').addEventListener('change', function (e) { var f = e.target.files[0]; if (f) setSource(f, f.name); });
+  var drop = $('drop');
+  drop.addEventListener('dragover', function (e) { e.preventDefault(); });
+  drop.addEventListener('drop', function (e) { e.preventDefault(); var f = e.dataTransfer.files[0]; if (f) setSource(f, f.name); });
+  $('sampleBtn').addEventListener('click', function () {
+    msg.textContent = '샘플 불러오는 중…';
+    // 같은 저장소 안의 파일만 받아요(외부 서버 아님)
+    var x = new XMLHttpRequest(); x.open('GET', 'sample.mp4'); x.responseType = 'blob';
+    x.onload = function () { if (x.status === 200) setSource(x.response, 'sample.mp4'); else msg.textContent = '샘플을 못 불러왔어요'; };
+    x.onerror = function () { msg.textContent = '샘플을 못 불러왔어요'; };
+    x.send();
+  });
+
+  go.addEventListener('click', function () {
+    if (!state.blob) return;
+    go.disabled = true; msg.textContent = '소리 분석 중… (영상 길이에 따라 몇 초~1분)';
+    var AC = window.AudioContext || window.webkitAudioContext;
+    var ac = new AC();
+    state.blob.arrayBuffer().then(function (ab) {
+      return new Promise(function (res, rej) { ac.decodeAudioData(ab, res, rej); });
+    }).then(function (audio) {
+      var ch0 = audio.getChannelData(0), mono = ch0;
+      if (audio.numberOfChannels > 1) {
+        var ch1 = audio.getChannelData(1); mono = new Float32Array(ch0.length);
+        for (var i = 0; i < ch0.length; i++) mono[i] = (ch0[i] + ch1[i]) / 2;
+      }
+      state.dur = audio.duration;
+      var db = SHK.rmsBins(mono, audio.sampleRate, BIN), sc = SHK.scoreBins(db, BIN), why = null;
+      var subs = SHK.parseSubs($('subs').value);
+      if (subs.length) { var b = SHK.addSubBoost(sc, subs, BIN); sc = b.scores; why = b.why; }
+      state.db = db;
+      state.clips = SHK.pickHighlights(sc, { binSec: BIN, clipSec: +$('clipSec').value, count: +$('count').value, db: db, why: why });
+      drawWave(db, state.clips); renderClips();
+      msg.textContent = '완료: ' + SHK.fmt(audio.duration) + ' 길이에서 ' + state.clips.length + '개 골랐어요' + (subs.length ? ' (자막 ' + subs.length + '줄 반영)' : '');
+      ac.close && ac.close();
+    }).catch(function () {
+      msg.innerHTML = '<span class="fail">이 파일은 브라우저가 소리를 못 읽어요. mp4(H.264/AAC)로 바꿔 다시 해 보세요.</span>';
+    }).then(function () { go.disabled = false; });
+  });
+
+  function drawWave(db, clips) {
+    var c = $('wave'), g = c.getContext('2d'), W = c.width, H = c.height;
+    g.clearRect(0, 0, W, H);
+    var total = db.length * BIN;
+    g.fillStyle = 'rgba(201,100,76,0.18)';
+    clips.forEach(function (k) { g.fillRect(k.start / total * W, 0, (k.end - k.start) / total * W, H); });
+    var lo = Math.max(-60, SHK.median(db) - 20), hi = Math.max.apply(null, db.concat([lo + 1]));
+    g.fillStyle = '#1A1917';
+    var step = db.length / W;
+    for (var x = 0; x < W; x++) {
+      var i0 = Math.floor(x * step), i1 = Math.max(i0 + 1, Math.floor((x + 1) * step)), m = -100;
+      for (var i = i0; i < i1 && i < db.length; i++) if (db[i] > m) m = db[i];
+      var h = Math.max(1, (Math.max(m, lo) - lo) / (hi - lo) * (H - 10));
+      g.fillRect(x, H - h, 1, h);
+    }
+    g.fillStyle = '#A94832'; g.font = 'bold 13px sans-serif';
+    clips.forEach(function (k, n) { g.fillText(String(n + 1), k.start / total * W + 4, 15); });
+  }
+
+  function renderClips() {
+    var box = $('clips'); box.innerHTML = '';
+    if (!state.clips.length) { box.innerHTML = '<p class="small">눈에 띄는 구간이 없었어요. 클립 길이를 줄이거나 자막을 넣어 보세요.</p>'; return; }
+    state.clips.forEach(function (k, n) {
+      var d = document.createElement('div'); d.className = 'clip';
+      var cmd = SHK.ffmpegCmd(state.name, k, n + 1);
+      d.innerHTML = '<h3>클립 ' + (n + 1) + '</h3><div class="t">' + SHK.fmt(k.start) + ' ~ ' + SHK.fmt(k.end) + '</div><ul></ul>' +
+        '<button class="act" data-a="play">미리보기</button>' + (state.isVideo ? '<button class="act ghost" data-a="rec">세로 클립 저장</button>' : '') +
+        '<button class="act ghost" data-a="cp">ffmpeg 명령 복사</button><pre></pre>';
+      var ul = d.querySelector('ul');
+      k.reasons.forEach(function (r) { var li = document.createElement('li'); li.textContent = r; ul.appendChild(li); });
+      d.querySelector('pre').textContent = cmd;
+      d.addEventListener('click', function (e) {
+        var a = e.target.getAttribute && e.target.getAttribute('data-a');
+        if (a === 'play') playRange(k);
+        if (a === 'rec') record(k, n + 1, e.target);
+        if (a === 'cp') copy(cmd, e.target);
+      });
+      box.appendChild(d);
+    });
+  }
+
+  var stopAt = null;
+  vid.addEventListener('timeupdate', function () { if (stopAt !== null && vid.currentTime >= stopAt) { vid.pause(); stopAt = null; } });
+  function playRange(k) { stopAt = k.end; vid.currentTime = k.start; vid.play(); vid.scrollIntoView({ behavior: 'smooth', block: 'center' }); }
+
+  function copy(text, btn) {
+    var done = function () { var t = btn.textContent; btn.textContent = '복사됐어요'; setTimeout(function () { btn.textContent = t; }, 1500); };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(text).then(done, fallback); else fallback();
+    function fallback() { var ta = document.createElement('textarea'); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); done(); } catch (e) {} ta.remove(); }
+  }
+
+  // 세로 클립 저장: 화면을 9:16 캔버스에 그리며 실시간으로 녹화(클립 길이만큼 걸려요)
+  var audioRoute = null;
+  function record(k, idx, btn) {
+    var cv = $('vc'), g = cv.getContext('2d'), rm = $('recmsg');
+    if (!cv.captureStream || !window.MediaRecorder) { rm.textContent = '이 브라우저는 저장을 지원하지 않아요. ffmpeg 명령을 써 주세요.'; $('vert').style.display = 'block'; return; }
+    $('vert').style.display = 'block';
+    var stream = cv.captureStream(30);
+    try {
+      if (!audioRoute) {
+        var AC = window.AudioContext || window.webkitAudioContext, ac = new AC();
+        var src = ac.createMediaElementSource(vid), dest = ac.createMediaStreamDestination();
+        src.connect(dest); src.connect(ac.destination); audioRoute = { ac: ac, dest: dest };
+      }
+      audioRoute.ac.resume && audioRoute.ac.resume();
+      audioRoute.dest.stream.getAudioTracks().forEach(function (t) { stream.addTrack(t); });
+    } catch (e) { /* 소리 없이 저장 */ }
+    var types = ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp9,opus', 'video/webm'];
+    var type = types.filter(function (t) { return MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(t); })[0] || '';
+    var rec = new MediaRecorder(stream, type ? { mimeType: type, videoBitsPerSecond: 4e6 } : undefined), parts = [];
+    rec.ondataavailable = function (e) { if (e.data.size) parts.push(e.data); };
+    rec.onstop = function () {
+      var ext = /mp4/.test(rec.mimeType || type) ? 'mp4' : 'webm';
+      var url = URL.createObjectURL(new Blob(parts, { type: rec.mimeType || type || 'video/webm' }));
+      var a = document.createElement('a'); a.href = url; a.download = 'short-' + idx + '.' + ext; document.body.appendChild(a); a.click(); a.remove();
+      rm.textContent = 'short-' + idx + '.' + ext + ' 저장했어요'; btn.disabled = false;
+    };
+    var raf;
+    function draw() {
+      if (vid.videoWidth) { var r = SHK.cropRect(vid.videoWidth, vid.videoHeight); g.drawImage(vid, r.sx, r.sy, r.sw, r.sh, 0, 0, cv.width, cv.height); }
+      if (vid.currentTime >= k.end || vid.ended) { vid.pause(); cancelAnimationFrame(raf); if (rec.state !== 'inactive') rec.stop(); return; }
+      raf = requestAnimationFrame(draw);
+    }
+    btn.disabled = true; rm.textContent = '녹화 중… ' + Math.round(k.end - k.start) + '초 걸려요. 탭을 닫지 마세요.';
+    stopAt = null;
+    vid.currentTime = k.start;
+    vid.addEventListener('seeked', function once() { vid.removeEventListener('seeked', once); rec.start(); vid.play(); draw(); });
+  }
+})();
+</script>
+</body>
+</html>
